@@ -171,11 +171,7 @@ nrf_to_nrf::nrf_to_nrf()
     ackBuffer[0] = 0;
     ackPayloadSent = false;
     inInterrupt = false;
-#ifndef ARDUINO_NRF54L15
-    interframeSpacing = 115;
-#else
-    interframeSpacing = 130;
-#endif
+    interframeSpacing = 150;
 
 #if defined CCM_ENCRYPTION_ENABLED
     #if !defined NRF54_CCM_ENCRYPTION
