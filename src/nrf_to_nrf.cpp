@@ -691,9 +691,10 @@ void nrf_to_nrf::read(void* buf, uint8_t len)
 
 bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption)
 {
-
+    #ifndef ARDUINO_NRF54L15
     restartCrystalIfStopped();
-
+    #endif
+    
     uint8_t PID = ackPID;
     if (DPL) {
         PID = ((ackPID += 1) % 7) << 1;
@@ -885,7 +886,9 @@ bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption
 bool nrf_to_nrf::startWrite(void* buf, uint8_t len, bool multicast, bool doEncryption)
 {
 
+    #ifndef ARDUINO_NRF54L15
     restartCrystalIfStopped();
+    #endif
 
     uint8_t PID = ackPID;
     if (DPL) {
@@ -1072,7 +1075,9 @@ void nrf_to_nrf::startListening(bool resetAddresses)
         rxIrqDisable();
     }
 
+    #ifndef ARDUINO_NRF54L15
     restartCrystalIfStopped();
+    #endif
     // The shortcuts from stopListening() would start the transmitter as soon as the radio is disabled
     NRF_RADIO->SHORTS = 0x0;
     NRF_RADIO->EVENTS_DISABLED = 0;
@@ -1121,7 +1126,9 @@ void nrf_to_nrf::stopListening(bool setWritingPipe, bool resetAddresses)
         rxIrqDisable();
     }
 
+    #ifndef ARDUINO_NRF54L15
     restartCrystalIfStopped();
+    #endif
     NRF_RADIO->EVENTS_DISABLED = 0;
     NRF_RADIO->TASKS_DISABLE = 1;
     if (!waitForEvent(&NRF_RADIO->EVENTS_DISABLED))
