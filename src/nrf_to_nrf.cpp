@@ -58,6 +58,24 @@ static bool waitForEvent(volatile uint32_t* event, uint32_t timeout = DEFAULT_TI
 
 /**********************************************************************************************************/
 
+#ifndef ARDUINO_NRF54L15
+// Waits until a clock's status register reports it running. Other code (the USB stack on
+// Adafruit-based cores) can start the same clock and clear its STARTED event before we see it,
+// so the event alone isn't reliable.
+static bool waitForClockRunning(const volatile uint32_t* status, uint32_t runningMask, uint32_t timeout = DEFAULT_TIMEOUT)
+{
+    uint32_t start = millis();
+    for (uint32_t count = 0; (*status & runningMask) != runningMask; count++) {
+        if (millis() - start > timeout || count > 4000000) {
+            return false;
+        }
+    }
+    return true;
+}
+#endif
+
+/**********************************************************************************************************/
+
 #if defined(ARDUINO_NRF54L15)
     #define RX_IRQ_NUMBER  RADIO_1_IRQn
     #define RX_IRQ_MASK    (RADIO_INTENSET10_CRCOK_Msk | RADIO_INTENSET10_CRCERROR_Msk)
@@ -191,11 +209,10 @@ bool nrf_to_nrf::begin()
 {
 
 #ifndef ARDUINO_NRF54L15
-    NRF_CLOCK->EVENTS_HFCLKSTARTED = 0;
     NRF_CLOCK->TASKS_HFCLKSTART = 1;
 
-    /* Wait for the external oscillator to start up */
-    if (!waitForEvent(&NRF_CLOCK->EVENTS_HFCLKSTARTED))
+    /* Wait for the external oscillator to be running */
+    if (!waitForClockRunning(&NRF_CLOCK->HFCLKSTAT, CLOCK_HFCLKSTAT_SRC_Msk | CLOCK_HFCLKSTAT_STATE_Msk))
         return false;
 #else
     NRF_POWER->TASKS_CONSTLAT = 1;
@@ -206,12 +223,19 @@ bool nrf_to_nrf::begin()
         return false;
 #endif
 
+#ifndef ARDUINO_NRF54L15
+    NRF_CLOCK->TASKS_LFCLKSTART = 1;
+
+    /* Wait for the low frequency clock to be running */
+    if (!waitForClockRunning(&NRF_CLOCK->LFCLKSTAT, CLOCK_LFCLKSTAT_STATE_Msk))
+        return false;
+#else
     NRF_CLOCK->EVENTS_LFCLKSTARTED = 0;
     NRF_CLOCK->TASKS_LFCLKSTART = 1;
 
-    /* Wait for the low frequency clock to start up */
     if (!waitForEvent(&NRF_CLOCK->EVENTS_LFCLKSTARTED))
         return false;
+#endif
 
 #ifndef ARDUINO_NRF54L15
     NRF_RADIO->POWER = 1;
@@ -1046,13 +1070,13 @@ void nrf_to_nrf::startListening(bool resetAddresses)
     NRF_RADIO->EVENTS_RXREADY = 0;
 #endif
     NRF_RADIO->EVENTS_CRCOK = 0;
-    NRF_RADIO->TASKS_RXEN = 1;  
+    NRF_RADIO->TASKS_RXEN = 1;
 #if defined(NRF52832_XXAA)
     if (!waitForEvent(&NRF_RADIO->EVENTS_READY))
-      return;
+        return;
 #else
     if (!waitForEvent(&NRF_RADIO->EVENTS_RXREADY))
-      return;
+        return;
 #endif
     NRF_RADIO->TASKS_START = 1;
     inRxMode = true;
@@ -1594,7 +1618,7 @@ void nrf_to_nrf::powerUp()
     NRF_CLOCK->TASKS_HFCLKSTART = 1;
 
     /* Wait for the external oscillator to start up */
-    waitForEvent(&NRF_CLOCK->EVENTS_HFCLKSTARTED);
+    waitForClockRunning(&NRF_CLOCK->HFCLKSTAT, CLOCK_HFCLKSTAT_SRC_Msk | CLOCK_HFCLKSTAT_STATE_Msk);
 
     NRF_RADIO->POWER = 1;
 #else
@@ -1798,7 +1822,7 @@ void nrf_to_nrf::setKey(uint8_t key[CCM_KEY_SIZE])
     memcpy(ccmData.key, key, CCM_KEY_SIZE);
 }
 
-/**********************************************************************************************************/
+    /**********************************************************************************************************/
 
     #else
 
@@ -1877,9 +1901,9 @@ void nrf_to_nrf::setKey(uint8_t key[CCM_KEY_SIZE])
 {
 
     NRF_CCM->MODE = 1 << 24 | 1 << 16;
-#ifndef NRF52832_XXAA
+        #ifndef NRF52832_XXAA
     NRF_CCM->MAXPACKETSIZE = MAX_PACKET_SIZE > 251 ? 251 : MAX_PACKET_SIZE;
-#endif
+        #endif
     NRF_CCM->SHORTS = 1;
     NRF_CCM->ENABLE = 2;
 
