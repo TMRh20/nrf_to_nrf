@@ -72,6 +72,23 @@ static bool waitForClockRunning(const volatile uint32_t* status, uint32_t runnin
     }
     return true;
 }
+
+/**********************************************************************************************************/
+
+// The radio needs the crystal oscillator (HFXO) as its clock, but other code can stop it after
+// begin(). The USB stack on Adafruit-based nRF52840 cores can (for example when USB is removed),
+// and the radio then runs from the less accurate RC oscillator and loses packets. Starts the
+// crystal again if it isn't running, and returns true if it had to.
+static bool restartCrystalIfStopped()
+{
+    const uint32_t running = CLOCK_HFCLKSTAT_SRC_Msk | CLOCK_HFCLKSTAT_STATE_Msk;
+    if ((NRF_CLOCK->HFCLKSTAT & running) == running) {
+        return false;
+    }
+    NRF_CLOCK->TASKS_HFCLKSTART = 1;
+    waitForClockRunning(&NRF_CLOCK->HFCLKSTAT, running);
+    return true;
+}
 #endif
 
 /**********************************************************************************************************/
@@ -462,6 +479,12 @@ uint8_t* nrf_to_nrf::rxQueueFront()
 
 bool nrf_to_nrf::available(uint8_t* pipe_num)
 {
+#ifndef ARDUINO_NRF54L15
+    if (inRxMode && restartCrystalIfStopped()) {
+        RadioIrqLock lock(rxQueue != nullptr);
+        startListening(false); // Ramp the receiver up again on the crystal clock
+    }
+#endif
     if (rxQueue == nullptr) {
         return pollRadio(pipe_num);
     }
@@ -669,6 +692,8 @@ void nrf_to_nrf::read(void* buf, uint8_t len)
 bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption)
 {
 
+    restartCrystalIfStopped();
+
     uint8_t PID = ackPID;
     if (DPL) {
         PID = ((ackPID += 1) % 7) << 1;
@@ -860,6 +885,8 @@ bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption
 bool nrf_to_nrf::startWrite(void* buf, uint8_t len, bool multicast, bool doEncryption)
 {
 
+    restartCrystalIfStopped();
+
     uint8_t PID = ackPID;
     if (DPL) {
         PID = ((ackPID += 1) % 7) << 1;
@@ -1045,6 +1072,7 @@ void nrf_to_nrf::startListening(bool resetAddresses)
         rxIrqDisable();
     }
 
+    restartCrystalIfStopped();
     // The shortcuts from stopListening() would start the transmitter as soon as the radio is disabled
     NRF_RADIO->SHORTS = 0x0;
     NRF_RADIO->EVENTS_DISABLED = 0;
@@ -1093,6 +1121,7 @@ void nrf_to_nrf::stopListening(bool setWritingPipe, bool resetAddresses)
         rxIrqDisable();
     }
 
+    restartCrystalIfStopped();
     NRF_RADIO->EVENTS_DISABLED = 0;
     NRF_RADIO->TASKS_DISABLE = 1;
     if (!waitForEvent(&NRF_RADIO->EVENTS_DISABLED))
