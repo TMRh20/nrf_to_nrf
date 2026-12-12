@@ -137,6 +137,7 @@ Macros</h2></td></tr>
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
 <tr class="memitem:a6a37685aaa008c5b12b89698521a5d23" id="r_a6a37685aaa008c5b12b89698521a5d23"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a6a37685aaa008c5b12b89698521a5d23">waitForEvent</a> (volatile uint32_t *event, uint32_t timeout=<a class="el" href="#aad2dd72565852b91c809cd4685833b17">DEFAULT_TIMEOUT</a>)</td></tr>
+<tr class="memitem:a3232a09545411fdb93bbbce292a29c02" id="r_a3232a09545411fdb93bbbce292a29c02"><td class="memItemLeft">static bool&#160;</td><td class="memItemRight"><a class="el" href="#a3232a09545411fdb93bbbce292a29c02">waitForClockRunning</a> (const volatile uint32_t *status, uint32_t runningMask, uint32_t timeout=<a class="el" href="#aad2dd72565852b91c809cd4685833b17">DEFAULT_TIMEOUT</a>)</td></tr>
 <tr class="memitem:a7d567208311a23d1ebd271e1724f836c" id="r_a7d567208311a23d1ebd271e1724f836c"><td class="memItemLeft">&#160;</td><td class="memItemRight"><a class="el" href="#a7d567208311a23d1ebd271e1724f836c">__attribute__</a> ((__used__)) void <a class="el" href="#aedd16dc81d9d72bdead5818ef8a16086">RX_IRQ_HANDLER</a>(void)</td></tr>
 <tr class="memitem:a803f7bbd1068f45836ea50b6f5c5c4fc" id="r_a803f7bbd1068f45836ea50b6f5c5c4fc"><td class="memItemLeft">static void&#160;</td><td class="memItemRight"><a class="el" href="#a803f7bbd1068f45836ea50b6f5c5c4fc">rxIrqDisable</a> ()</td></tr>
 <tr class="memitem:a85301329a5ba40727dcbe297c6333c20" id="r_a85301329a5ba40727dcbe297c6333c20"><td class="memItemLeft">static uint32_t&#160;</td><td class="memItemRight"><a class="el" href="#a85301329a5ba40727dcbe297c6333c20">bytewise_bit_swap</a> (uint8_t const *p_inp)</td></tr>
@@ -275,7 +276,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00068">68</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00086">86</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -291,7 +292,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00069">69</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00087">87</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -307,7 +308,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00070">70</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00088">88</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -323,7 +324,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00071">71</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00089">89</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -339,7 +340,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00075">75</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00093">93</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -375,6 +376,42 @@ Variables</h2></td></tr>
 
 </div>
 </div>
+<a id="a3232a09545411fdb93bbbce292a29c02" name="a3232a09545411fdb93bbbce292a29c02"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3232a09545411fdb93bbbce292a29c02">&#9670;&#160;</a></span>waitForClockRunning()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool waitForClockRunning </td>
+          <td>(</td>
+          <td class="paramtype">const volatile uint32_t *</td>          <td class="paramname"><span class="paramname"><em>status</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>runningMask</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint32_t</td>          <td class="paramname"><span class="paramname"><em>timeout</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#aad2dd72565852b91c809cd4685833b17">DEFAULT_TIMEOUT</a></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel static">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00065">65</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+
+</div>
+</div>
 <a id="a7d567208311a23d1ebd271e1724f836c" name="a7d567208311a23d1ebd271e1724f836c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7d567208311a23d1ebd271e1724f836c">&#9670;&#160;</a></span>__attribute__()</h2>
 
@@ -390,7 +427,7 @@ Variables</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00082">82</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00100">100</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -417,7 +454,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00092">92</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00110">110</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -444,7 +481,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00119">119</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00137">137</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -471,7 +508,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00131">131</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00149">149</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
@@ -496,7 +533,7 @@ Variables</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00080">80</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="nrf__to__nrf_8cpp_source.html#l00098">98</a> of file <a class="el" href="nrf__to__nrf_8cpp_source.html">nrf_to_nrf.cpp</a>.</p>
 
 </div>
 </div>
