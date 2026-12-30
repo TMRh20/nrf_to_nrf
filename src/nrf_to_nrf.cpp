@@ -788,6 +788,11 @@ bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption
                 payloadSize = getPayloadSize();
                 setStaticLength(0);
             }
+#ifndef ARDUINO_NRF54L15
+            NRF_RADIO->MODECNF0 = 0x201;  // fast RX ramp-up, so we're listening before the ACK (~130 us after TX end)
+#else
+            NRF_RADIO->TIMING = 0x1;
+#endif
             startListening(false);
 
             int32_t realAckTimeout = (int32_t)ackTimeout;
@@ -853,6 +858,11 @@ bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption
                     ackAvailablePipeNo = NRF_RADIO->RXMATCH;
                 }
                 NRF_RADIO->EVENTS_CRCOK = 0;
+#ifndef ARDUINO_NRF54L15
+                NRF_RADIO->MODECNF0 = 0x200;  // back to normal ramp-up
+#else
+                NRF_RADIO->TIMING = 0x0;
+#endif
                 stopListening(false, false);
                 if (!DPL) {
                     setStaticLength(payloadSize);
@@ -866,6 +876,9 @@ bool nrf_to_nrf::write(void* buf, uint8_t len, bool multicast, bool doEncryption
             }
             uint32_t duration = 258 * retryDuration;
             delayMicroseconds(duration);
+#ifndef ARDUINO_NRF54L15
+            NRF_RADIO->MODECNF0 = 0x200;  // ADDED: back to normal ramp-up
+#endif
             stopListening(false, false);
             if (!DPL) {
                 setStaticLength(payloadSize);
